@@ -1,0 +1,31 @@
+name: brew-trend
+engine: duckdb
+db: brew_trend.duckdb
+steps:
+  - name: fetch-sources
+    command: >-
+      mkdir -p sources &&
+      curl -s --etag-compare sources/cask.etag --etag-save sources/cask.etag
+      'https://formulae.brew.sh/api/cask.json' -o sources/cask.json &&
+      curl -s --etag-compare sources/formula.etag --etag-save sources/formula.etag
+      'https://formulae.brew.sh/api/formula.json' -o sources/formula.json &&
+      curl -s --etag-compare sources/cask_30d.etag --etag-save sources/cask_30d.etag
+      'https://formulae.brew.sh/api/analytics/cask-install/homebrew-cask/30d.json' -o sources/cask_30d.json &&
+      curl -s --etag-compare sources/cask_90d.etag --etag-save sources/cask_90d.etag
+      'https://formulae.brew.sh/api/analytics/cask-install/homebrew-cask/90d.json' -o sources/cask_90d.json &&
+      curl -s --etag-compare sources/formula_30d.etag --etag-save sources/formula_30d.etag
+      'https://formulae.brew.sh/api/analytics/install-on-request/homebrew-core/30d.json' -o sources/formula_30d.json &&
+      curl -s --etag-compare sources/formula_90d.etag --etag-save sources/formula_90d.etag
+      'https://formulae.brew.sh/api/analytics/install-on-request/homebrew-core/90d.json' -o sources/formula_90d.json
+
+  - name: load-sources
+    sql: models/01_sources.sql
+
+  - name: build-corpus
+    sql: models/02_corpus.sql
+
+  - name: build-analytics
+    sql: models/03_analytics.sql
+
+  - name: trending
+    sql: models/04_trending.sql

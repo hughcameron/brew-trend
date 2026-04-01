@@ -1,0 +1,3 @@
+sources/
+*.duckdb
+*.duckdb.wal
